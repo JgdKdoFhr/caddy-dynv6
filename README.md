@@ -11,10 +11,12 @@
 
 | Tag | Meaning |
 |---|---|
-| `2.11.9` | Caddy 2.11.9. Pushed once, when that Caddy version is first built here. Pin this one. |
+| `2.11.9` | Newest build of Caddy 2.11.9, like the upstream `caddy:2.11.9` tag. Moves when the base image is rebuilt (e.g. Alpine security fixes). |
 | `2.11` | Latest build of Caddy 2.11.x |
 | `latest` | Latest build from `main`, including base image refreshes within the same Caddy version |
-| `sha-<commit>` | Build of that commit |
+| `sha-<commit>` | Build of that commit. Never moves. |
+
+For a fixed image, pin the digest (`2.11.9@sha256:…`); Renovate then opens a pull request whenever a new build of `2.11.9` appears.
 
 ## Use
 
@@ -55,15 +57,15 @@ Keep the token in an environment variable or a `.env` file, not in the Caddyfile
 1. Dependabot checks the two `caddy` base images in the [Dockerfile](Dockerfile) every day. When Caddy publishes a new image, it opens one pull request that updates both, two days after the release.
 2. The [build](.github/workflows/build.yml) compiles Caddy with the dynv6 module and checks that the binary and the runtime image are the same Caddy version, that the module is included and that a Caddyfile using it loads.
 3. If the build passes, [automerge](.github/workflows/automerge.yml) merges the pull request and starts the build on `main`.
-4. On `main`, the build pushes the image. If the image contains a Caddy version that has no release here yet, it also pushes the version tags and creates the release `v<version>`.
+4. On `main`, the build pushes the image with `latest`, the version tags and `sha-<commit>`. If the image contains a Caddy version that has no release here yet, it also creates the release `v<version>`.
 
 Major Caddy updates and GitHub Actions updates are left open for a manual review.
 
-When the base image is rebuilt for the same Caddy version (for example an Alpine security fix), only `latest` and `sha-*` are updated. The version tag stays as it was released.
+When the base image is rebuilt for the same Caddy version (for example an Alpine security fix), `latest`, `2.11.9` and `2.11` move to the new build; no new release is created.
 
 ### dynv6 module
 
-[caddy-dns/dynv6](https://github.com/caddy-dns/dynv6) has no releases, so the Dockerfile pins a commit in `DYNV6_MODULE`. Dependabot can't update it. To update it, put the newest commit of that repository into `DYNV6_MODULE` and open a pull request. After the merge, `latest` and `sha-*` contain the new module, and the version tags follow with the next Caddy version.
+[caddy-dns/dynv6](https://github.com/caddy-dns/dynv6) has no releases, so the Dockerfile pins a commit in `DYNV6_MODULE`. Dependabot can't update it. To update it, put the newest commit of that repository into `DYNV6_MODULE` and open a pull request. After the merge, `latest`, the version tags and `sha-*` contain the new module.
 
 ## Build locally
 
