@@ -13,6 +13,6 @@ ARG DYNV6_MODULE=github.com/caddy-dns/dynv6@71fad600afb29911aa04cbfd99f7d5d878c3
 RUN GOOS="$TARGETOS" GOARCH="$TARGETARCH" GOARM="${TARGETVARIANT#v}" \
     xcaddy build --with "$DYNV6_MODULE" --output /usr/bin/caddy
 
-FROM caddy:2.11.9@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+FROM caddy:2.11.9@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
 
 COPY --from=builder /usr/bin/caddy /usr/bin/caddy
